@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automated 30-day onboarding email sequence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--ink:light-dark(#0d0f11,#eef1f3);--mute:light-dark(#4a535b,#a3adb5);--line:light-dark(#b9c1c8,#343b42);--red:#e8251a;--green:light-dark(#1d7a46,#4cc27f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.08;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+header .wrap{padding-top:28px;padding-bottom:24px}
+header h1{font-size:clamp(30px,5vw,48px);max-width:24ch}
+header p{color:var(--mute);max-width:68ch;margin:10px 0 0}
+.by{font-size:14px;margin-top:12px;color:var(--mute)}
+.by a{color:inherit}
+</style>
+<header><div class="wrap">
+<h1>Automated 30-day onboarding email sequence</h1>
+<p>The emails a new customer of a fintech software company receives in their first 30 days, and the triggers that decide which ones send. Built on my 30-day client onboarding framework: kickoff, setup, first win, review.</p>
+<div class="by">Built by Raliat Akinremi · <a href="https://raliat-akinremi.github.io">Back to portfolio</a></div>
+</div></header>
+
+<style>
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;padding:24px 0}
+.ctrl{background:var(--ink);color:var(--bg);padding:22px;display:flex;flex-direction:column;gap:14px}
+.ctrl h2{font-size:22px}
+.ctrl .lab{font-size:14px;opacity:.8}
+.tog{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-size:15px}
+.tog input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.day{font:700 clamp(48px,8vw,80px)/1 "Inter Tight",sans-serif}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+.stat{display:flex;gap:20px;flex-wrap:wrap;font-size:14px}
+.stat b{display:block;font:700 26px/1 "Inter Tight",sans-serif}
+.line{display:flex;flex-direction:column;gap:8px}
+.line h2{font-size:22px}
+.phase{font-size:13px;font-weight:600;color:var(--mute);margin-top:6px}
+.em{border-left:6px solid var(--line);background:var(--panel);padding:10px 14px;cursor:pointer;width:100%;text-align:left}
+.em.sent{border-left-color:var(--green)}
+.em.skip{opacity:.55}
+.em.next{border-left-color:var(--red)}
+.em .t{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.em b{font-weight:600}
+.em .s{font-size:14px;color:var(--mute)}
+.em .st{font-size:13px;font-weight:600}
+@media(max-width:820px){.sim{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+<p style="font-size:13px;color:var(--mute);margin:14px 0 0">Sample: the product, "Ledgerline", and its customer are invented for this demo.</p>
+<section class="sim">
+ <div class="ctrl">
+  <h2>Simulate a new customer</h2>
+  <div class="lab">Day since signup</div>
+  <div class="day" id="dayv">1</div>
+  <input type="range" id="day" min="1" max="30" value="1" aria-label="Day since signup">
+  <div class="lab">What has the customer done so far?</div>
+  <div id="acts"></div>
+  <div class="stat" id="stat"></div>
+ </div>
+ <div class="line">
+  <h2>The sequence</h2>
+  <div id="seq"></div>
+ </div>
+</section>
+</div>
+
+<style>
+.prev{background:var(--panel);border-block:1px solid var(--line)}
+.prev .wrap{padding-top:22px;padding-bottom:26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px}
+.prev h2{font-size:22px}
+.prev .why{color:var(--mute);font-size:15px;margin-top:8px}
+.mail{background:var(--bg);border:1px solid var(--line);padding:18px 20px}
+.mail .hd{font-size:14px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px}
+.mail .hd b{color:var(--ink)}
+.mail p{margin:0 0 10px;max-width:64ch}
+.copy{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);cursor:pointer;margin-top:6px}
+@media(max-width:820px){.prev .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="prev"><div class="wrap">
+ <div><h2 id="pTitle"></h2><div class="why" id="pWhy"></div></div>
+ <div><div class="mail" id="mail"></div><button class="copy" id="copy">Copy this email</button> <span id="cmsg" style="font-size:14px;color:var(--mute)"></span></div>
+</div></section>
+
+<style>
+.how{padding:28px 0 40px}
+.how h2{font-size:26px;margin-bottom:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.cols h3{font-size:18px;margin-bottom:6px}
+.cols p{font-size:15px;margin:0}
+</style>
+<section class="wrap how">
+<h2>Why it's built this way</h2>
+<div class="cols">
+ <div><h3>Triggered by behaviour, not just time</h3><p>Every email waits for a condition. A customer who finishes setup on day 2 never gets the "need help with setup?" nudge, so nobody is sent advice they've already acted on.</p></div>
+ <div><h3>One goal per email</h3><p>Each message asks for one action: log in, connect an account, invite a teammate, book a call. Short emails with one clear button get read on a phone.</p></div>
+ <div><h3>A human steps in when it matters</h3><p>If a customer goes quiet, the sequence stops sending marketing-style emails and alerts the customer success manager to reach out personally.</p></div>
+ <div><h3>Measured against a first win</h3><p>The sequence is judged by how many customers reach their first win by day 20, not by open rates. That is the moment most customers decide whether to stay.</p></div>
+</div>
+</section>
+
+<script>
+{
+const ACTS=[["login","Logged in for the first time"],["setup","Connected their bank account and finished setup"],["team","Invited a teammate"],["win","Sent their first automated invoice (first win)"],["call","Attended the onboarding call"]];
+const E=[
+ {d:1,ph:"Kickoff (days 1 to 3)",t:"Welcome",s:"Welcome to Ledgerline, Ada: your first 3 steps",when:()=>true,why:"Sent the moment the account is created. Sets expectations and gives one clear first step.",
+  body:["Hi Ada,","Welcome to Ledgerline. Over the next 30 days we'll get your invoicing running on its own, so you spend less time chasing payments.","Your first step takes 5 minutes: log in and connect your business bank account.","Here's what the month looks like: setup this week, your first automated invoice by week 2, and a review call at the end of the month.","If anything gets in the way, just reply to this email. A real person reads it."],cta:"Log in and connect your bank"},
+ {d:2,ph:"Kickoff (days 1 to 3)",t:"Book your onboarding call",s:"Pick a time for your 20-minute setup call",when:s=>!s.call,why:"Customers who join a live call finish setup faster. Skipped if the call already happened.",
+  body:["Hi Ada,","Want help getting set up? Book a 20-minute call and we'll connect your accounts together and set up your first invoice template.","Most customers are fully set up by the end of the call."],cta:"Book my call"},
+ {d:3,ph:"Kickoff (days 1 to 3)",t:"Haven't logged in yet",s:"Your Ledgerline account is ready when you are",when:s=>!s.login,why:"Only sends if there's been no login by day 3. Gentle, and offers help rather than pressure.",
+  body:["Hi Ada,","I noticed you haven't had a chance to log in yet. No problem: life gets busy.","When you're ready, it takes about 5 minutes to get started. If something is blocking you, reply and tell me, and I'll help."],cta:"Log in now"},
+ {d:5,ph:"Setup (days 4 to 10)",t:"Setup help",s:"Stuck on connecting your bank? Here's the 2-minute fix",when:s=>s.login&&!s.setup,why:"Logged in but setup isn't finished: the most common place customers stall. Answers the usual blocker.",
+  body:["Hi Ada,","You've logged in, which is great. The next step is connecting your bank account, and that's where most people get stuck.","The usual fix: make sure you're using the online banking login for the business account, not a personal one. This short guide walks you through it."],cta:"Open the 2-minute guide"},
+ {d:7,ph:"Setup (days 4 to 10)",t:"Invite your team",s:"Ledgerline works better with your accountant on board",when:s=>s.setup&&!s.team,why:"Setup done, working alone. Accounts with two or more users are much harder to replace.",
+  body:["Hi Ada,","Your account is set up. Nice work.","Invite your accountant or finance teammate so they can see invoices and payments in one place, without you forwarding emails."],cta:"Invite a teammate"},
+ {d:10,ph:"Setup (days 4 to 10)",t:"CSM alert: no setup by day 10",s:"Internal alert to the customer success manager",when:s=>!s.setup,internal:true,why:"Not an email to the customer. If setup still isn't done on day 10, the CSM gets a task to call personally.",
+  body:["Task for customer success: Ada (Ledgerline, sample customer) has not finished setup after 10 days.","Suggested action: call or send a personal message today, ask what's in the way, and offer to finish setup together in 15 minutes."],cta:"Open the account"},
+ {d:12,ph:"First win (days 11 to 20)",t:"Your first automated invoice",s:"Send your first invoice that chases itself",when:s=>s.setup&&!s.win,why:"Moves the customer to their first real result: the moment the product proves its value.",
+  body:["Hi Ada,","You're ready for the best part. Create one invoice, switch on automatic reminders, and Ledgerline will follow up with your client for you.","It takes about 3 minutes. After that, you won't have to chase that payment yourself."],cta:"Create my first invoice"},
+ {d:15,ph:"First win (days 11 to 20)",t:"Celebrate the first win",s:"Your first invoice is out: here's what happens next",when:s=>s.win,why:"Only sends after the first win. Reinforces the value and introduces the next feature.",
+  body:["Hi Ada,","Your first automated invoice is on its way. From here, reminders go out on their own until it's paid.","Next, try recurring invoices for clients you bill every month. It's one switch on any invoice."],cta:"Set up a recurring invoice"},
+ {d:20,ph:"First win (days 11 to 20)",t:"CSM alert: no first win by day 20",s:"Internal alert to the customer success manager",when:s=>!s.win,internal:true,why:"Customers without a first win by day 20 are the most likely to cancel. The CSM steps in personally.",
+  body:["Task for customer success: Ada has not sent a first invoice by day 20.","Suggested action: offer a short screen-share to create the first invoice together, and log what was blocking them."],cta:"Open the account"},
+ {d:25,ph:"Review (days 21 to 30)",t:"Feedback check-in",s:"One quick question about your first month",when:s=>s.login,why:"Asks for feedback while the experience is fresh. Low scores route straight to the CSM.",
+  body:["Hi Ada,","You're nearly a month in. On a scale of 0 to 10, how likely are you to recommend Ledgerline to another business owner?","Whatever the score, I read every answer and I'll follow up personally if something isn't working."],cta:"Answer in one click"},
+ {d:30,ph:"Review (days 21 to 30)",t:"30-day review",s:"Your first month on Ledgerline, and what's next",when:()=>true,why:"Closes onboarding with a summary of progress and hands the customer to their ongoing success plan.",
+  body:["Hi Ada,","Here's your first month: account set up, invoices automated, and payments arriving without the chasing.","Let's plan the next 60 days. Book a 20-minute review and we'll look at what's working and what to set up next."],cta:"Book my 30-day review"}
+];
+const $=i=>document.getElementById(i);
+const st={login:false,setup:false,team:false,win:false,call:false};let day=1,sel=0;
+$("acts").innerHTML=ACTS.map(([k,l])=>`<label class="tog"><input type="checkbox" id="a-${k}">${l}</label>`).join("");
+function status(e){
+ const due=e.d<=day,ok=e.when(st);
+ if(!due)return ok?"Scheduled":"Will skip unless things change";
+ return ok?(e.internal?"Alert raised":"Sent"):"Skipped: condition not met";
+}
+function render(){
+ $("dayv").textContent=day;
+ let ph="",sent=0,skip=0,al=0,nextI=-1;
+ $("seq").innerHTML=E.map((e,i)=>{
+  const s=status(e),cls=s==="Sent"||s==="Alert raised"?"sent":s.startsWith("Skipped")?"skip":"";
+  if(s==="Sent")sent++;if(s==="Alert raised")al++;if(s.startsWith("Skipped"))skip++;
+  if(nextI<0&&e.d>day&&e.when(st))nextI=i;
+  const head=e.ph!==ph?`<div class="phase">${e.ph}</div>`:"";ph=e.ph;
+  return head+`<button class="em ${cls}${i===nextI?" next":""}" data-i="${i}"><div class="t"><b>Day ${e.d} · ${e.t}</b><span class="st">${i===nextI?"Next to send":s}</span></div><div class="s">${e.s}</div></button>`;
+ }).join("");
+ $("stat").innerHTML=`<div><b>${sent}</b>emails sent</div><div><b>${skip}</b>skipped</div><div><b>${al}</b>CSM alerts</div>`;
+ show(sel);
+}
+function show(i){
+ sel=i;const e=E[i];
+ $("pTitle").textContent=`Day ${e.d}: ${e.t}`;
+ $("pWhy").textContent=e.why;
+ $("mail").innerHTML=`<div class="hd">${e.internal?"<b>Internal task</b>":"From: <b>Your customer success manager, Ledgerline</b>"}<br>Subject: <b></b></div>`+e.body.map(()=>"<p></p>").join("")+`<p><b></b></p>`+(e.internal?"":"<p>Warm regards,<br>Your customer success manager<br>Ledgerline</p>");
+ const ps=$("mail").querySelectorAll("p");
+ $("mail").querySelector(".hd b:last-child").textContent=e.s;
+ e.body.forEach((t,k)=>ps[k].textContent=t);
+ ps[e.body.length].firstChild.textContent="→ "+e.cta;
+ $("cmsg").textContent="";
+}
+$("day").addEventListener("input",e=>{day=+e.target.value;render()});
+$("acts").addEventListener("change",e=>{st[e.target.id.slice(2)]=e.target.checked;render()});
+$("seq").addEventListener("click",e=>{const b=e.target.closest(".em");if(b){show(+b.dataset.i);$("pTitle").scrollIntoView({block:"nearest"})}});
+$("copy").addEventListener("click",async()=>{const e=E[sel];const txt=`Subject: ${e.s}\n\n${e.body.join("\n\n")}\n\n${e.cta}`;try{await navigator.clipboard.writeText(txt);$("cmsg").textContent="Copied."}catch(x){$("cmsg").textContent="Copy isn't available here: select the text instead."}});
+render();
+}
+</script>
+</body>
+</html>

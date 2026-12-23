@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer health score and risk alerts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--ink:light-dark(#0d0f11,#eef1f3);--mute:light-dark(#4a535b,#a3adb5);--line:light-dark(#b9c1c8,#343b42);--red:#e8251a;--amber:light-dark(#b86e00,#f0a530);--green:light-dark(#1d7a46,#4cc27f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.08;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+header .wrap{padding-top:28px;padding-bottom:24px}
+header h1{font-size:clamp(30px,5vw,48px);max-width:22ch}
+header p{color:var(--mute);max-width:66ch;margin:10px 0 0}
+.by{font-size:14px;margin-top:12px;color:var(--mute)}
+.by a{color:inherit}
+</style>
+<header><div class="wrap">
+<h1 id="headline">Customer health score and risk alerts</h1>
+<p>A working health score for a fintech software company: six signals per account, weights you can change, and an alert with a next step for every account that slips.</p>
+<div class="by">Built by Raliat Akinremi · <a href="https://raliat-akinremi.github.io">Back to portfolio</a></div>
+</div></header>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:24px;padding:24px 0}
+.readout{background:var(--ink);color:var(--bg);padding:24px;display:flex;flex-direction:column;gap:14px}
+.readout .big{font:700 clamp(64px,11vw,112px)/1 "Inter Tight",sans-serif}
+.readout .lab{font-size:15px;opacity:.8}
+.mix{display:flex;height:14px;width:100%}
+.mix span{display:block;height:100%}
+.counts{display:flex;gap:18px;flex-wrap:wrap;font-size:15px}
+.counts b{font:700 28px/1 "Inter Tight",sans-serif;display:block}
+.strips{display:flex;flex-direction:column;gap:8px}
+.strips h2{font-size:22px;margin-bottom:4px}
+.alert{border-left:6px solid var(--red);background:var(--panel);padding:10px 14px}
+.alert.amber{border-left-color:var(--amber)}
+.alert b{display:block}
+.alert .why{font-size:14px;color:var(--mute)}
+.alert .do{font-size:15px;margin-top:4px}
+.empty{color:var(--mute)}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+<p style="font-size:13px;color:var(--mute);margin:14px 0 0">Sample data: the company and its accounts are invented for this demo.</p>
+<section class="top">
+ <div class="readout">
+  <div class="lab">Average portfolio health</div>
+  <div class="big" id="avg"></div>
+  <div class="mix" id="mix" aria-hidden="true"></div>
+  <div class="counts" id="counts"></div>
+  <div class="lab" id="arr"></div>
+ </div>
+ <div class="strips">
+  <h2>Alerts to act on today</h2>
+  <div id="alerts"></div>
+ </div>
+</section>
+</div>
+
+<style>
+.ctl{background:var(--panel);border-block:1px solid var(--line)}
+.ctl .wrap{padding-top:20px;padding-bottom:20px}
+.ctl h2{font-size:22px}
+.ctl p{margin:4px 0 14px;color:var(--mute);font-size:15px}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px 20px}
+.sliders label{display:flex;flex-direction:column;font-size:15px;font-weight:500}
+.sliders output{font-weight:600}
+input[type=range]{width:100%;height:44px;accent-color:var(--red)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.btns button{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);cursor:pointer}
+.btns button.on{background:var(--ink);color:var(--bg)}
+</style>
+<section class="ctl"><div class="wrap">
+<h2>How the score is weighted</h2>
+<p>Each signal is scored 0 to 100, then combined using these weights. Change them to match what predicts churn for your customers.</p>
+<div class="sliders" id="sliders"></div>
+<div class="btns" id="presets"></div>
+</div></section>
+
+<style>
+.accts{padding:24px 0 8px}
+.accts h2{font-size:26px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.bar input,.bar select{min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);background:var(--bg)}
+.bar input{flex:1 1 220px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+th button{all:unset;cursor:pointer}
+td.num{font-variant-numeric:tabular-nums}
+.pill{display:inline-block;min-width:64px;text-align:center;font-weight:700;padding:2px 8px;color:#fff}
+.g{background:var(--green)}.a{background:var(--amber)}.r{background:var(--red)}
+.meter{height:8px;background:var(--line);margin-top:4px}
+.meter span{display:block;height:100%;background:var(--ink)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<section class="wrap accts">
+<h2>Every account, scored</h2>
+<div class="bar">
+ <input id="q" type="search" placeholder="Search accounts" aria-label="Search accounts">
+ <select id="band" aria-label="Filter by health">
+  <option value="all">All health levels</option><option value="r">At risk</option><option value="a">Watch</option><option value="g">Healthy</option>
+ </select>
+</div>
+<table class="stack">
+ <thead><tr><th><button data-k="name">Account</button></th><th><button data-k="score">Health</button></th><th><button data-k="arr">Annual value</button></th><th>Logins (30d vs prior)</th><th>Features used</th><th>Open tickets</th><th>NPS</th><th>Billing</th><th><button data-k="renew">Renews in</button></th><th>Owner action</th></tr></thead>
+ <tbody id="rows"></tbody>
+</table>
+</section>
+
+<style>
+.how{padding:28px 0 40px}
+.how h2{font-size:26px;margin-bottom:12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px}
+.cols h3{font-size:18px;margin-bottom:6px}
+.cols p,.cols li{font-size:15px}
+.cols ul{padding-left:18px;margin:0}
+details{margin-top:24px;background:var(--panel);padding:14px 16px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+textarea{width:100%;min-height:160px;font:14px/1.4 ui-monospace,monospace;margin-top:10px;padding:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.small{font-size:14px;color:var(--mute)}
+</style>
+<section class="wrap how">
+<h2>How each signal is scored</h2>
+<div class="cols">
+ <div><h3>Usage and adoption</h3><ul>
+  <li><b>Login trend:</b> logins in the last 30 days compared with the 30 before. Flat or growing scores 100; a 50% drop scores 0.</li>
+  <li><b>Feature adoption:</b> share of the core features the account uses. Accounts using 1 or 2 features churn more easily than those built in deeply.</li></ul></div>
+ <div><h3>Experience and sentiment</h3><ul>
+  <li><b>Support load:</b> open tickets. None scores 100; each open ticket takes 20 points off.</li>
+  <li><b>NPS:</b> latest survey answer, 0 to 10, scaled to 0 to 100. No answer counts as neutral (50).</li></ul></div>
+ <div><h3>Commercial</h3><ul>
+  <li><b>Billing:</b> paid on time 100, late 40, failed payment 0.</li>
+  <li><b>Onboarding:</b> finished the 30-day onboarding plan 100, in progress 60, stalled 20.</li>
+  <li><b>Bands:</b> 70+ healthy, 50 to 69 watch, below 50 at risk. Renewal within 60 days on a watch account also raises an alert.</li></ul></div>
+</div>
+<details>
+ <summary>Try it with your own accounts</summary>
+ <p class="small">Paste CSV with these columns: name, arr, logins, prevLogins, features (0 to 6), tickets, nps (blank if none), billing (paid, late, failed), onboarding (done, progress, stalled), renewDays. Nothing leaves your browser.</p>
+ <textarea id="csv" aria-label="Paste account CSV"></textarea>
+ <div class="btns"><button id="load">Score these accounts</button><button id="reset">Back to sample data</button></div>
+ <p class="small" id="msg"></p>
+</details>
+</section>
+
+<script>
+{
+const FEATURES=6;
+const SAMPLE=[
+ ["Brightpath Credit Union",48000,412,398,5,0,9,"paid","done",210],
+ ["Kestrel Payroll",36000,96,240,2,3,5,"paid","done",45],
+ ["Northgate Lending",72000,880,830,6,1,8,"paid","done",300],
+ ["Harbor & Finch Accounting",18000,64,70,2,0,"","late","stalled",120],
+ ["Copperline Payments",54000,301,355,4,2,7,"paid","done",58],
+ ["Meridian Mortgage Co.",60000,140,310,3,4,4,"failed","done",30],
+ ["Tallyhouse Bookkeeping",12000,220,205,5,0,10,"paid","done",250],
+ ["Oakridge Insurance",42000,175,190,3,1,"","paid","progress",95],
+ ["Sable Fintech",30000,40,120,1,2,3,"late","stalled",75],
+ ["Lumen Wealth",66000,510,470,5,0,9,"paid","done",180],
+ ["Pinecrest Remittance",24000,130,150,3,0,6,"paid","progress",40],
+ ["Atlas Treasury",90000,960,1010,6,2,8,"paid","done",330]
+];
+const SIG=[
+ {k:"logins",n:"Login trend",w:25},{k:"features",n:"Feature adoption",w:20},{k:"tickets",n:"Support load",w:15},
+ {k:"nps",n:"NPS",w:15},{k:"billing",n:"Billing",w:15},{k:"onboard",n:"Onboarding",w:10}];
+const PRESETS={"Balanced":[25,20,15,15,15,10],"Usage first":[40,25,10,10,10,5],"Early-stage customers":[15,25,10,10,10,30]};
+let accts=[],sortK="score",asc=true;
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>"$"+Math.round(v).toLocaleString();
+const clamp=v=>Math.max(0,Math.min(100,v));
+
+function load(list){accts=list.map(r=>({name:r[0],arr:+r[1],logins:+r[2],prev:+r[3],features:+r[4],tickets:+r[5],nps:r[6]===""||r[6]==null?null:+r[6],billing:String(r[7]).trim().toLowerCase(),onboarding:String(r[8]).trim().toLowerCase(),renew:+r[9]}))}
+
+function parts(a){
+ const ch=a.prev>0?(a.logins-a.prev)/a.prev:0;
+ return {logins:clamp(ch>=0?100:100+ch*200),features:clamp(a.features/FEATURES*100),tickets:clamp(100-a.tickets*20),
+  nps:a.nps==null?50:clamp(a.nps*10),billing:{paid:100,late:40,failed:0}[a.billing]??50,onboard:{done:100,progress:60,stalled:20}[a.onboarding]??50,ch};
+}
+function score(){
+ const tot=SIG.reduce((s,x)=>s+x.w,0)||1;
+ accts.forEach(a=>{const p=parts(a);a.p=p;a.score=Math.round(SIG.reduce((s,x)=>s+p[x.k]*x.w,0)/tot);a.band=a.score>=70?"g":a.score>=50?"a":"r";a.issues=issues(a)});
+}
+function issues(a){
+ const p=a.p,out=[];
+ if(p.ch<=-0.25)out.push({w:`Logins down ${Math.round(-p.ch*100)}% month on month`,d:"Book a check-in call and ask what changed: new team, new process or a blocker."});
+ if(a.billing==="failed")out.push({w:"Last payment failed",d:"Send a friendly billing reminder with a direct link to update the card, then follow up in 48 hours."});
+ else if(a.billing==="late")out.push({w:"Invoice paid late",d:"Confirm the billing contact is still right and offer to move them to automatic payment."});
+ if(a.tickets>=3)out.push({w:`${a.tickets} open support tickets`,d:"Review the tickets with support today and send one update covering all of them."});
+ if(a.onboarding==="stalled")out.push({w:"Onboarding stalled",d:"Restart the 30-day plan: a 20-minute session to finish setup and reach a first win."});
+ if(a.features<=2)out.push({w:`Using ${a.features} of ${FEATURES} core features`,d:"Share a short walkthrough of the next most useful feature for their use case."});
+ if(a.nps!=null&&a.nps<=6)out.push({w:`NPS of ${a.nps}`,d:"Thank them for the score and ask one question: what would make it a 9?"});
+ if(a.renew<=60&&a.band!=="g")out.push({w:`Renews in ${a.renew} days`,d:"Start the renewal conversation now with a value summary of what they've achieved."});
+ return out;
+}
+
+function renderSliders(){
+ $("sliders").innerHTML=SIG.map((s,i)=>`<label for="w${i}">${s.n} <output id="o${i}">${s.w}</output><input type="range" id="w${i}" min="0" max="50" value="${s.w}"></label>`).join("");
+ $("presets").innerHTML=Object.keys(PRESETS).map(n=>`<button data-p="${n}">${n}</button>`).join("");
+}
+function render(){
+ score();
+ const n=accts.length||1,avg=Math.round(accts.reduce((s,a)=>s+a.score,0)/n);
+ const c={g:0,a:0,r:0},v={g:0,a:0,r:0};accts.forEach(a=>{c[a.band]++;v[a.band]+=a.arr});
+ $("avg").textContent=accts.length?avg:"–";
+ $("mix").innerHTML=["r","a","g"].map(b=>`<span class="${b}" style="width:${c[b]/n*100}%"></span>`).join("");
+ $("counts").innerHTML=[["r","At risk"],["a","Watch"],["g","Healthy"]].map(([b,l])=>`<div><b>${c[b]}</b>${l}</div>`).join("");
+ $("arr").textContent=`${money(v.r)} of annual revenue at risk · ${money(v.a)} on watch`;
+ const al=accts.filter(a=>a.band!=="g"&&a.issues.length).sort((x,y)=>x.score-y.score);
+ $("alerts").innerHTML=al.length?al.map(a=>`<div class="alert ${a.band==="a"?"amber":""}"><b>${esc(a.name)} · ${a.score} · ${money(a.arr)}</b><div class="why">${a.issues.map(i=>esc(i.w)).join(" · ")}</div><div class="do">Next step: ${esc(a.issues[0].d)}</div></div>`).join(""):`<p class="empty">No accounts need action right now.</p>`;
+ const q=$("q").value.toLowerCase(),b=$("band").value;
+ const list=accts.filter(a=>(b==="all"||a.band===b)&&a.name.toLowerCase().includes(q)).sort((x,y)=>{const A=x[sortK],B=y[sortK];return (typeof A==="string"?A.localeCompare(B):A-B)*(asc?1:-1)});
+ const lbl={g:"Healthy",a:"Watch",r:"At risk"};
+ $("rows").innerHTML=list.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td><span class="pill ${a.band}">${a.score}</span><div class="small">${lbl[a.band]}</div></td><td class="num">${money(a.arr)}</td><td class="num">${a.logins} vs ${a.prev}<div class="meter"><span style="width:${a.p.logins}%"></span></div></td><td class="num">${a.features} of ${FEATURES}</td><td class="num">${a.tickets}</td><td class="num">${a.nps==null?"No answer":a.nps}</td><td>${esc(a.billing)}</td><td class="num">${a.renew} days</td><td>${a.issues.length?esc(a.issues[0].d):"Keep in touch; ask for a case study or referral."}</td></tr>`).join("")||`<tr><td colspan="10" class="empty">No accounts match.</td></tr>`;
+ try{localStorage.setItem("hs-weights",JSON.stringify(SIG.map(s=>s.w)))}catch(e){}
+ document.querySelectorAll("#presets button").forEach(x=>x.classList.toggle("on",PRESETS[x.dataset.p].every((w,i)=>w===SIG[i].w)));
+}
+
+try{const w=JSON.parse(localStorage.getItem("hs-weights")||"null");if(Array.isArray(w)&&w.length===SIG.length)w.forEach((x,i)=>SIG[i].w=+x)}catch(e){}
+load(SAMPLE);renderSliders();render();
+
+$("sliders").addEventListener("input",e=>{const i=+e.target.id.slice(1);SIG[i].w=+e.target.value;$("o"+i).textContent=e.target.value;render()});
+$("presets").addEventListener("click",e=>{const p=PRESETS[e.target.dataset.p];if(!p)return;p.forEach((w,i)=>{SIG[i].w=w;$("w"+i).value=w;$("o"+i).textContent=w});render()});
+$("q").addEventListener("input",render);$("band").addEventListener("change",render);
+document.querySelector("thead").addEventListener("click",e=>{const k=e.target.dataset?.k;if(!k)return;asc=sortK===k?!asc:k!=="arr";sortK=k;render()});
+$("load").addEventListener("click",()=>{
+ const lines=$("csv").value.trim().split(/\r?\n/).filter(Boolean);
+ if(lines.length&&/name/i.test(lines[0]))lines.shift();
+ const rows=lines.map(l=>l.split(",").map(s=>s.trim())).filter(r=>r.length>=10&&r[0]);
+ if(!rows.length){$("msg").textContent="No rows found. Check that each line has 10 comma-separated values.";return}
+ load(rows);render();$("msg").textContent=`Scored ${rows.length} accounts.`;
+});
+$("reset").addEventListener("click",()=>{load(SAMPLE);render();$("msg").textContent="Sample data restored."});
+}
+</script>
+</body>
+</html>

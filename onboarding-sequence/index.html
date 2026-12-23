@@ -116,7 +116,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red)}
 const ACTS=[["login","Logged in for the first time"],["setup","Connected their bank account and finished setup"],["team","Invited a teammate"],["win","Sent their first automated invoice (first win)"],["call","Attended the onboarding call"]];
 const E=[
  {d:1,ph:"Kickoff (days 1 to 3)",t:"Welcome",s:"Welcome to Ledgerline, Ada: your first 3 steps",when:()=>true,why:"Sent the moment the account is created. Sets expectations and gives one clear first step.",
-  body:["Hi Ada,","Welcome to Ledgerline. Over the next 30 days we'll get your invoicing running on its own, so you spend less time chasing payments.","Your first step takes 5 minutes: log in and connect your business bank account.","Here's what the month looks like: setup this week, your first automated invoice by week 2, and a review call at the end of the month.","If anything gets in the way, just reply to this email. A real person reads it."],cta:"Log in and connect your bank"},
+  body:["Hi Ada,","Welcome to Ledgerline. I'm Raliat, your customer success manager, and I'll be your point of contact for your first 30 days and beyond. Over the next month we'll get your invoicing running on its own, so you spend less time chasing payments.","Your first step takes 5 minutes: log in and connect your business bank account.","Here's what the month looks like: setup this week, your first automated invoice by week 2, and a review call at the end of the month.","If anything gets in the way, just reply to this email. A real person reads it."],cta:"Log in and connect your bank"},
  {d:2,ph:"Kickoff (days 1 to 3)",t:"Book your onboarding call",s:"Pick a time for your 20-minute setup call",when:s=>!s.call,why:"Customers who join a live call finish setup faster. Skipped if the call already happened.",
   body:["Hi Ada,","Want help getting set up? Book a 20-minute call and we'll connect your accounts together and set up your first invoice template.","Most customers are fully set up by the end of the call."],cta:"Book my call"},
  {d:3,ph:"Kickoff (days 1 to 3)",t:"Haven't logged in yet",s:"Your Ledgerline account is ready when you are",when:s=>!s.login,why:"Only sends if there's been no login by day 3. Gentle, and offers help rather than pressure.",
@@ -163,7 +163,7 @@ function show(i){
  sel=i;const e=E[i];
  $("pTitle").textContent=`Day ${e.d}: ${e.t}`;
  $("pWhy").textContent=e.why;
- $("mail").innerHTML=`<div class="hd">${e.internal?"<b>Internal task</b>":"From: <b>Your customer success manager, Ledgerline</b>"}<br>Subject: <b></b></div>`+e.body.map(()=>"<p></p>").join("")+`<p><b></b></p>`+(e.internal?"":"<p>Warm regards,<br>Your customer success manager<br>Ledgerline</p>");
+ $("mail").innerHTML=`<div class="hd">${e.internal?"<b>Internal task</b>":"From: <b>Raliat, Customer Success Manager at Ledgerline</b>"}<br>Subject: <b></b></div>`+e.body.map(()=>"<p></p>").join("")+`<p><b></b></p>`+(e.internal?"":"<p>Warm regards,<br>Raliat<br>Customer Success Manager, Ledgerline</p>");
  const ps=$("mail").querySelectorAll("p");
  $("mail").querySelector(".hd b:last-child").textContent=e.s;
  e.body.forEach((t,k)=>ps[k].textContent=t);

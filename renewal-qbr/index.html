@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renewal and QBR value review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--panel:light-dark(#d5dbe0,#22272c);--ink:light-dark(#0d0f11,#eef1f3);--mute:light-dark(#4a535b,#a3adb5);--line:light-dark(#b9c1c8,#343b42);--red:#e8251a;--green:light-dark(#1d7a46,#4cc27f);--amber:light-dark(#b86e00,#f0a530)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.08;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+header .wrap{padding-top:28px;padding-bottom:24px}
+header h1{font-size:clamp(30px,5vw,48px);max-width:24ch}
+header p{color:var(--mute);max-width:68ch;margin:10px 0 0}
+.by{font-size:14px;margin-top:12px;color:var(--mute)}
+.by a{color:inherit}
+</style>
+<header><div class="wrap">
+<h1>Renewal and QBR value review</h1>
+<p>A quarterly business review a customer success manager can build in minutes: the goals the customer set, what they achieved, the value in money, the risks, and a renewal timeline that starts 120 days out, not 2 weeks before the contract ends.</p>
+<div class="by">Built by Raliat Akinremi · <a href="https://raliat-akinremi.github.io">Back to portfolio</a></div>
+</div></header>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;padding:24px 0}
+.form{background:var(--ink);color:var(--bg);padding:22px;display:flex;flex-direction:column;gap:10px}
+.form h2{font-size:22px}
+.form label{display:flex;flex-direction:column;font-size:14px;gap:4px}
+.form input,.form select{min-height:44px;font-size:16px;padding:0 10px;border:0;background:var(--bg);color:var(--ink)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.review{border:1px solid var(--line);padding:24px}
+.review .acct{font-size:14px;color:var(--mute)}
+.review h2{font-size:clamp(26px,3.4vw,36px);margin:4px 0 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);padding:12px 14px}
+.kpi b{display:block;font:700 30px/1.1 "Inter Tight",sans-serif}
+.kpi span{font-size:13px;color:var(--mute)}
+.review h3{font-size:18px;margin:18px 0 8px}
+.goal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;margin-bottom:10px;font-size:15px}
+.bar{grid-column:1/-1;height:10px;background:var(--line)}
+.bar span{display:block;height:100%}
+.tag{font-size:13px;font-weight:600}
+.risks li,.plan li{font-size:15px;margin-bottom:4px}
+.risks,.plan{padding-left:18px;margin:0}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btns button{min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);cursor:pointer}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+<p style="font-size:13px;color:var(--mute);margin:14px 0 0">Sample data: the product, "Ledgerline", and the customer accounts are invented for this demo.</p>
+<section class="grid">
+ <div class="form">
+  <h2>Account inputs</h2>
+  <label>Sample account<select id="preset"></select></label>
+  <label>Account name<input id="name"></label>
+  <div class="pair"><label>Annual contract ($)<input id="arr" type="number" min="0"></label><label>Days to renewal<input id="days" type="number" min="0"></label></div>
+  <div class="pair"><label>Invoices sent this quarter<input id="inv" type="number" min="0"></label><label>Goal for the quarter<input id="invGoal" type="number" min="0"></label></div>
+  <div class="pair"><label>Avg days to get paid, before<input id="dsoB" type="number" min="0"></label><label>Avg days to get paid, now<input id="dsoA" type="number" min="0"></label></div>
+  <div class="pair"><label>Hours saved per month<input id="hrs" type="number" min="0"></label><label>Hourly cost of their team ($)<input id="rate" type="number" min="0"></label></div>
+  <div class="pair"><label>Active users / seats<input id="users" type="number" min="0"></label><label>Seats paid for<input id="seats" type="number" min="1"></label></div>
+  <div class="pair"><label>Open support tickets<input id="tix" type="number" min="0"></label><label>Latest NPS (0 to 10)<input id="nps" type="number" min="0" max="10"></label></div>
+  <label>Champion still at the company?<select id="champ"><option value="yes">Yes</option><option value="no">No, they left</option></select></label>
+ </div>
+ <article class="review" id="review">
+  <div class="acct" id="rAcct"></div>
+  <h2 id="rHead"></h2>
+  <div class="kpis" id="kpis"></div>
+  <h3>Goals we set together</h3>
+  <div id="goals"></div>
+  <h3>Risks to talk about openly</h3>
+  <ul class="risks" id="risks"></ul>
+  <h3>Next quarter plan</h3>
+  <ul class="plan" id="plan"></ul>
+  <div class="btns"><button id="copy">Copy as QBR email</button></div>
+  <p class="note" id="cmsg"></p>
+ </article>
+</section>
+</div>
+
+<style>
+.tl{background:var(--panel);border-block:1px solid var(--line)}
+.tl .wrap{padding-top:24px;padding-bottom:28px}
+.tl h2{font-size:24px;margin-bottom:4px}
+.tl p{color:var(--mute);margin:0 0 16px;font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.step{background:var(--bg);padding:14px;border-top:6px solid var(--line)}
+.step.done{border-top-color:var(--green)}
+.step.now{border-top-color:var(--red)}
+.step b{display:block;font:700 20px/1.2 "Inter Tight",sans-serif}
+.step .when{font-size:13px;font-weight:600;color:var(--mute)}
+.step div{font-size:15px;margin-top:4px}
+</style>
+<section class="tl"><div class="wrap">
+<h2>Renewal timeline</h2>
+<p id="tlNote"></p>
+<div class="steps" id="steps"></div>
+</div></section>
+
+<style>
+.how{padding:28px 0 40px}
+.how h2{font-size:26px;margin-bottom:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.cols h3{font-size:18px;margin-bottom:6px}
+.cols p{font-size:15px;margin:0}
+</style>
+<section class="wrap how">
+<h2>How the review is built</h2>
+<div class="cols">
+ <div><h3>Lead with their goals</h3><p>The review opens with the targets the customer set, not product features. Progress is shown against each goal, so the conversation is about their business.</p></div>
+ <div><h3>Put value in money</h3><p>Hours saved × the team's hourly cost, plus cash that arrives sooner, compared with what they pay. A finance lead approving the renewal reads this line first.</p></div>
+ <div><h3>Name risks before they do</h3><p>Unused seats, open tickets, a low score or a champion who left are raised by the CSM with a fix attached. Surprises at renewal time are what lose accounts.</p></div>
+ <div><h3>Start renewal at 120 days</h3><p>Health check, QBR, proposal and signature are spaced out so there's time to fix problems. Starting 2 weeks before the end date leaves no room.</p></div>
+</div>
+</section>
+
+<script>
+{
+const P={
+ "Northgate Lending (healthy)":{name:"Northgate Lending",arr:72000,days:110,inv:420,invGoal:400,dsoB:41,dsoA:27,hrs:60,rate:35,users:18,seats:20,tix:1,nps:9,champ:"yes"},
+ "Copperline Payments (watch)":{name:"Copperline Payments",arr:54000,days:75,inv:210,invGoal:300,dsoB:38,dsoA:33,hrs:25,rate:30,users:9,seats:15,tix:3,nps:7,champ:"yes"},
+ "Meridian Mortgage Co. (at risk)":{name:"Meridian Mortgage Co.",arr:60000,days:45,inv:90,invGoal:250,dsoB:45,dsoA:43,hrs:8,rate:40,users:4,seats:15,tix:5,nps:4,champ:"no"}
+};
+const F=["name","arr","days","inv","invGoal","dsoB","dsoA","hrs","rate","users","seats","tix","nps","champ"];
+const $=i=>document.getElementById(i);
+const money=v=>"$"+Math.round(v).toLocaleString();
+$("preset").innerHTML=Object.keys(P).map(k=>`<option>${k}</option>`).join("");
+function fill(k){const p=P[k];F.forEach(f=>$(f).value=p[f]);render()}
+function val(){const o={};F.forEach(f=>o[f]=f==="name"||f==="champ"?$(f).value:Math.max(0,+$(f).value||0));o.seats=Math.max(1,o.seats);return o}
+function li(t){const e=document.createElement("li");e.textContent=t;return e}
+function render(){
+ const a=val();
+ const saved=a.hrs*12*a.rate, days=Math.max(0,a.dsoB-a.dsoA), roi=a.arr?saved/a.arr:0;
+ const invPct=a.invGoal?Math.min(150,a.inv/a.invGoal*100):0, seatPct=a.users/a.seats*100;
+ $("rAcct").textContent=`${a.name||"Account"} · Quarterly business review · ${money(a.arr)} a year · renews in ${a.days} days`;
+ $("rHead").textContent=roi>=1?`${a.name} saved ${money(saved)} a year, ${roi.toFixed(1)}× what they pay`:`${a.name} is getting ${money(saved)} a year in time saved, below the contract value`;
+ $("kpis").innerHTML=[[money(saved),"time saved per year"],[`${days} days`,"faster to get paid"],[`${Math.round(seatPct)}%`,"of seats in use"],[`${a.nps}/10`,"latest NPS"]].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join("");
+ const goals=[["Invoices sent through Ledgerline",`${a.inv} of ${a.invGoal}`,invPct],["Cut the time to get paid by 30%",a.dsoB?`${a.dsoB} → ${a.dsoA} days`:"Not measured",a.dsoB?Math.min(100,days/Math.max(1,a.dsoB*0.3)*100):0],["Team using the product",`${a.users} of ${a.seats} seats`,seatPct]];
+ $("goals").innerHTML=goals.map(([g,t,p])=>{const c=p>=90?"var(--green)":p>=60?"var(--amber)":"var(--red)";const tag=p>=90?"On track":p>=60?"Behind":"Off track";return `<div class="goal"><span>${g}: ${t}</span><span class="tag" style="color:${c}">${tag}</span><div class="bar"><span style="width:${Math.min(100,p)}%;background:${c}"></span></div></div>`}).join("");
+ const r=[],pl=[];
+ if(seatPct<70){r.push(`${a.seats-a.users} paid seats are unused.`);pl.push("Run a 30-minute training for the teammates who haven't logged in, then review seat count together before renewal.")}
+ if(a.tix>=3){r.push(`${a.tix} support tickets are still open.`);pl.push("Close every open ticket before the renewal conversation and share a one-page summary of the fixes.")}
+ if(a.nps<=6){r.push(`NPS of ${a.nps} shows the team isn't convinced yet.`);pl.push("Ask the person who scored us what would make it a 9, and agree one change we'll deliver this quarter.")}
+ if(a.champ==="no"){r.push("Our main champion has left the company.");pl.push("Meet the new decision maker this month and walk them through the value already delivered.")}
+ if(invPct<80){r.push(`Invoice volume is ${Math.round(invPct)}% of the goal.`);pl.push("Switch on recurring invoices for their monthly clients so volume grows without extra work.")}
+ if(roi<1)r.push("The value shown is below the contract price, so renewal is at risk.");
+ if(!r.length)r.push("No major risks this quarter.");
+ if(!pl.length){pl.push("Introduce recurring invoices and payment links to grow usage.");pl.push("Ask for a short case study or a referral while results are strong.")}
+ pl.push(a.days<=90?"Share the renewal proposal now, with this review attached.":"Book the next review for 30 days before the renewal proposal.");
+ $("risks").replaceChildren(...r.map(li));$("plan").replaceChildren(...pl.map(li));
+ const S=[[120,"Health check","Review usage, tickets and NPS. Flag risks early."],[90,"QBR","Walk through this review with the champion and decision maker."],[60,"Proposal","Send renewal terms with the value summary attached."],[30,"Sign","Answer final questions and get the contract signed."],[0,"Renewal date","Kick off the next year's success plan."]];
+ const cur=S.findIndex((s,i)=>a.days<=s[0]&&(i===S.length-1||a.days>S[i+1][0]));
+ $("steps").innerHTML=S.map((s,i)=>`<div class="step ${a.days<s[0]&&i!==cur?"done":""} ${i===cur?"now":""}"><span class="when">${s[0]?s[0]+" days before":"Day 0"}</span><b>${s[1]}</b><div>${s[2]}</div></div>`).join("");
+ $("tlNote").textContent=a.days>120?`${a.days} days to renewal: the process starts at 120 days.`:`${a.days} days to renewal. Red marks the stage this account should be in now.`;
+ $("cmsg").textContent="";
+}
+function emailText(){
+ const a=val();const g=[...document.querySelectorAll(".goal span:first-child")].map(e=>"• "+e.textContent).join("\n");
+ return `Subject: ${a.name}: your quarterly review\n\nHi,\n\n${$("rHead").textContent}.\n\nGoals we set together:\n${g}\n\nWhat we should talk about:\n${[...$("risks").children].map(e=>"• "+e.textContent).join("\n")}\n\nPlan for next quarter:\n${[...$("plan").children].map(e=>"• "+e.textContent).join("\n")}\n\nCould we book 30 minutes to go through this together?\n\nWarm regards,\nYour customer success manager`;
+}
+$("preset").addEventListener("change",e=>fill(e.target.value));
+document.querySelector(".form").addEventListener("input",e=>{if(e.target.id!=="preset")render()});
+$("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(emailText());$("cmsg").textContent="Copied."}catch(x){$("cmsg").textContent="Copy isn't available here: select the text instead."}});
+fill(Object.keys(P)[1]);
+}
+</script>
+</body>
+</html>

@@ -130,15 +130,15 @@ header p{color:var(--mute);max-width:68ch;margin:10px 0 0}
 <script>
 {
 const P={
- "Northgate Lending (healthy)":{name:"Northgate Lending",arr:72000,days:110,inv:420,invGoal:400,dsoB:41,dsoA:27,hrs:60,rate:35,users:18,seats:20,tix:1,nps:9,champ:"yes"},
- "Copperline Payments (watch)":{name:"Copperline Payments",arr:54000,days:75,inv:210,invGoal:300,dsoB:38,dsoA:33,hrs:25,rate:30,users:9,seats:15,tix:3,nps:7,champ:"yes"},
+ "Northgate Lending (healthy)":{name:"Northgate Lending",arr:72000,days:110,inv:420,invGoal:400,dsoB:41,dsoA:27,hrs:160,rate:45,users:18,seats:20,tix:1,nps:9,champ:"yes"},
+ "Copperline Payments (watch)":{name:"Copperline Payments",arr:54000,days:75,inv:210,invGoal:300,dsoB:38,dsoA:33,hrs:70,rate:40,users:9,seats:15,tix:3,nps:7,champ:"yes"},
  "Meridian Mortgage Co. (at risk)":{name:"Meridian Mortgage Co.",arr:60000,days:45,inv:90,invGoal:250,dsoB:45,dsoA:43,hrs:8,rate:40,users:4,seats:15,tix:5,nps:4,champ:"no"}
 };
 const F=["name","arr","days","inv","invGoal","dsoB","dsoA","hrs","rate","users","seats","tix","nps","champ"];
 const $=i=>document.getElementById(i);
 const money=v=>"$"+Math.round(v).toLocaleString();
 $("preset").innerHTML=Object.keys(P).map(k=>`<option>${k}</option>`).join("");
-function fill(k){const p=P[k];F.forEach(f=>$(f).value=p[f]);render()}
+function fill(k){const p=P[k];$("preset").value=k;F.forEach(f=>$(f).value=p[f]);render()}
 function val(){const o={};F.forEach(f=>o[f]=f==="name"||f==="champ"?$(f).value:Math.max(0,+$(f).value||0));o.seats=Math.max(1,o.seats);return o}
 function li(t){const e=document.createElement("li");e.textContent=t;return e}
 function render(){
@@ -174,7 +174,7 @@ function emailText(){
 $("preset").addEventListener("change",e=>fill(e.target.value));
 document.querySelector(".form").addEventListener("input",e=>{if(e.target.id!=="preset")render()});
 $("copy").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(emailText());$("cmsg").textContent="Copied."}catch(x){$("cmsg").textContent="Copy isn't available here: select the text instead."}});
-fill(Object.keys(P)[1]);
+fill(Object.keys(P)[0]);
 }
 </script>
 </body>
